@@ -4,169 +4,169 @@ import os
 
 
 def clear_screen():
-    """清屏函数"""
+    """娓呭睆鍑芥暟"""
     os.system('cls' if os.name == 'nt' else 'clear')
 
 
 def print_header():
-    """打印标题"""
+    """鎵撳嵃鏍囬"""
     print("=" * 50)
-    print("        🤖 AI力�?�预测系�?")
+    print("        馃 AI鍔涘?奸娴嬬郴缁?")
     print("=" * 50)
     print()
 
 
 def single_prediction(predictor):
-    """单个预测"""
-    print("\n--- 单个数据预测 ---")
+    """鍗曚釜棰勬祴"""
+    print("\n--- 鍗曚釜鏁版嵁棰勬祴 ---")
     try:
-        H = float(input("请输入厚�? H: "))
-        S1 = float(input("请输入面�? S1: "))
-        S2 = float(input("请输入面�? S2: "))
+        H = float(input("璇疯緭鍏ュ帤搴? H: "))
+        S1 = float(input("璇疯緭鍏ラ潰绉? S1: "))
+        S2 = float(input("璇疯緭鍏ラ潰绉? S2: "))
 
-        print("\n正在预测...")
+        print("\n姝ｅ湪棰勬祴...")
         force = predictor.predict(H=H, S1=S1, S2=S2)
 
         print("\n" + "=" * 30)
-        print(f"📊 输入参数:")
-        print(f"   厚度 H = {H}")
-        print(f"   面积 S1 = {S1}")
-        print(f"   面积 S2 = {S2}")
-        print(f"\n🎯 预测结果:")
-        print(f"   �?大力 Force = {force:.2f}")
+        print(f"馃搳 杈撳叆鍙傛暟:")
+        print(f"   鍘氬害 H = {H}")
+        print(f"   闈㈢Н S1 = {S1}")
+        print(f"   闈㈢Н S2 = {S2}")
+        print(f"\n馃幆 棰勬祴缁撴灉:")
+        print(f"   鏈?澶у姏 Force = {force:.2f}")
         print("=" * 30)
 
     except ValueError:
-        print("�? 输入错误！请输入数字�?")
+        print("鉂? 杈撳叆閿欒锛佽杈撳叆鏁板瓧銆?")
     except Exception as e:
-        print(f"�? 预测出错: {e}")
+        print(f"鉂? 棰勬祴鍑洪敊: {e}")
 
 
 def batch_prediction(predictor):
-    """批量预测"""
-    print("\n--- 批量数据预测 ---")
-    print("请准备一个Excel文件，包�? H, S1, S2 三列")
+    """鎵归噺棰勬祴"""
+    print("\n--- 鎵归噺鏁版嵁棰勬祴 ---")
+    print("璇峰噯澶囦竴涓狤xcel鏂囦欢锛屽寘鍚? H, S1, S2 涓夊垪")
 
-    file_path = input("请输入Excel文件路径: ").strip('"').strip("'")
+    file_path = input("璇疯緭鍏xcel鏂囦欢璺緞: ").strip('"').strip("'")
 
     if not os.path.exists(file_path):
-        print(f"�? 文件不存�?: {file_path}")
+        print(f"鉂? 鏂囦欢涓嶅瓨鍦?: {file_path}")
         return
 
     try:
-        # 读取数据
+        # 璇诲彇鏁版嵁
         new_data = pd.read_excel(file_path)
-        print(f"\n读取�? {len(new_data)} 条数�?")
+        print(f"\n璇诲彇鍒? {len(new_data)} 鏉℃暟鎹?")
 
-        # �?查列�?
+        # 妫?鏌ュ垪鍚?
         required_cols = ['H', 'S1', 'S2']
         missing_cols = [col for col in required_cols if col not in new_data.columns]
 
         if missing_cols:
-            print(f"�? 缺少�?: {missing_cols}")
-            print(f"   文件中的�?: {list(new_data.columns)}")
+            print(f"鉂? 缂哄皯鍒?: {missing_cols}")
+            print(f"   鏂囦欢涓殑鍒?: {list(new_data.columns)}")
             return
 
-        # 批量预测
+        # 鎵归噺棰勬祴
         results = predictor.batch_predict(new_data)
 
-        # 保存结果
-        output_file = file_path.replace('.xlsx', '_预测结果.xlsx')
+        # 淇濆瓨缁撴灉
+        output_file = file_path.replace('.xlsx', '_棰勬祴缁撴灉.xlsx')
         results.to_excel(output_file, index=False)
-        print(f"\n�? 预测完成！结果已保存�?: {output_file}")
+        print(f"\n鉁? 棰勬祴瀹屾垚锛佺粨鏋滃凡淇濆瓨鍒?: {output_file}")
 
-        # 显示前几个结�?
-        print("\n全部预测结果:")
+        # 鏄剧ず鍓嶅嚑涓粨鏋?
+        print("\n鍏ㄩ儴棰勬祴缁撴灉:")
         print(results[['H', 'S1', 'S2', 'Predicted_Force']])
 
     except Exception as e:
-        print(f"�? 批量预测出错: {e}")
+        print(f"鉂? 鎵归噺棰勬祴鍑洪敊: {e}")
 
 
 def manual_input_batch(predictor):
-    """手动输入多组数据"""
-    print("\n--- 手动输入多组数据 ---")
+    """鎵嬪姩杈撳叆澶氱粍鏁版嵁"""
+    print("\n--- 鎵嬪姩杈撳叆澶氱粍鏁版嵁 ---")
 
     data_list = []
     while True:
         try:
-            print(f"\n�? {len(data_list) + 1} 组数�?:")
+            print(f"\n绗? {len(data_list) + 1} 缁勬暟鎹?:")
             H = float(input("  H = "))
             S1 = float(input("  S1 = "))
             S2 = float(input("  S2 = "))
             data_list.append({'H': H, 'S1': S1, 'S2': S2})
 
-            more = input("\n继续添加数据�?(y/n): ").lower()
+            more = input("\n缁х画娣诲姞鏁版嵁锛?(y/n): ").lower()
             if more != 'y':
                 break
 
         except ValueError:
-            print("�? 请输入有效的数字�?")
+            print("鉂? 璇疯緭鍏ユ湁鏁堢殑鏁板瓧锛?")
 
     if data_list:
-        # 创建DataFrame并预�?
+        # 鍒涘缓DataFrame骞堕娴?
         df = pd.DataFrame(data_list)
         results = predictor.batch_predict(df)
 
         print("\n" + "=" * 50)
-        print("预测结果:")
+        print("棰勬祴缁撴灉:")
         print(results.to_string(index=False))
         print("=" * 50)
 
-        # 询问是否保存
-        save = input("\n是否保存结果到Excel�?(y/n): ").lower()
+        # 璇㈤棶鏄惁淇濆瓨
+        save = input("\n鏄惁淇濆瓨缁撴灉鍒癊xcel锛?(y/n): ").lower()
         if save == 'y':
             output_file = 'manual_predictions.xlsx'
             results.to_excel(output_file, index=False)
-            print(f"�? 已保存到: {output_file}")
+            print(f"鉁? 宸蹭繚瀛樺埌: {output_file}")
 
 
 def show_model_info(predictor):
-    """显示模型信息"""
-    print("\n--- 模型信息 ---")
-    print(f"当前使用模型: {predictor.best_model_name}")
-    print(f"特征�?: {predictor.feature_cols}")
-    print(f"目标�?: {predictor.target_col}")
+    """鏄剧ず妯″瀷淇℃伅"""
+    print("\n--- 妯″瀷淇℃伅 ---")
+    print(f"褰撳墠浣跨敤妯″瀷: {predictor.best_model_name}")
+    print(f"鐗瑰緛鍒?: {predictor.feature_cols}")
+    print(f"鐩爣鍒?: {predictor.target_col}")
 
     if hasattr(predictor, 'results_df'):
-        print("\n�?有模型�?�能对比:")
+        print("\n鎵?鏈夋ā鍨嬫?ц兘瀵规瘮:")
         print(predictor.results_df.to_string(index=False))
 
 
 def main():
-    """主程�?"""
-    # 配置文件路径
+    """涓荤▼搴?"""
+    # 閰嶇疆鏂囦欢璺緞
     MODEL_PATH = r'force_prediction_model.pkl'
     DATA_PATH = r'shuju.xlsx'
 
-    # 加载模型
+    # 鍔犺浇妯″瀷
     print_header()
-    print("正在加载模型...")
+    print("姝ｅ湪鍔犺浇妯″瀷...")
 
     try:
         predictor = ForcePredictor(DATA_PATH)
         predictor.load_model(MODEL_PATH)
-        print(f"�? 模型加载成功！使用的�?: {predictor.best_model_name}")
+        print(f"鉁? 妯″瀷鍔犺浇鎴愬姛锛佷娇鐢ㄧ殑鏄?: {predictor.best_model_name}")
     except Exception as e:
-        print(f"�? 模型加载失败: {e}")
-        print("\n请确�?:")
-        print(f"1. 模型文件存在: {MODEL_PATH}")
-        print(f"2. 数据文件存在: {DATA_PATH}")
-        input("\n按回车键�?�?...")
+        print(f"鉂? 妯″瀷鍔犺浇澶辫触: {e}")
+        print("\n璇风‘淇?:")
+        print(f"1. 妯″瀷鏂囦欢瀛樺湪: {MODEL_PATH}")
+        print(f"2. 鏁版嵁鏂囦欢瀛樺湪: {DATA_PATH}")
+        input("\n鎸夊洖杞﹂敭閫?鍑?...")
         return
 
-    # 主菜单循�?
+    # 涓昏彍鍗曞惊鐜?
     while True:
         print("\n" + "-" * 40)
-        print("请�?�择功能:")
-        print("1. 🎯 预测单个数据")
-        print("2. 📊 批量预测（Excel文件�?")
-        print("3. ✏️  手动输入多组数据")
-        print("4. ℹ️  查看模型�?4�?")
-        print("5. 🚪 �?�?")
+        print("璇烽?夋嫨鍔熻兘:")
+        print("1. 馃幆 棰勬祴鍗曚釜鏁版嵁")
+        print("2. 馃搳 鎵归噺棰勬祴锛圗xcel鏂囦欢锛?")
+        print("3. 鉁忥笍  鎵嬪姩杈撳叆澶氱粍鏁版嵁")
+        print("4. 鈩癸笍  鏌ョ湅妯″瀷淇?4鎭?")
+        print("5. 馃毆 閫?鍑?")
         print("-" * 40)
 
-        choice = input("\n请输入�?�项 (1-5): ").strip()
+        choice = input("\n璇疯緭鍏ラ?夐」 (1-5): ").strip()
 
         if choice == '1':
             single_prediction(predictor)
@@ -177,13 +177,13 @@ def main():
         elif choice == '4':
             show_model_info(predictor)
         elif choice == '5':
-            print("\n👋 再见�?")
+            print("\n馃憢 鍐嶈锛?")
             break
         else:
-            print("�? 无效选项，请重新选择")
+            print("鉂? 鏃犳晥閫夐」锛岃閲嶆柊閫夋嫨")
 
         if choice in ['1', '2', '3', '4']:
-            input("\n按回车键继续...")
+            input("\n鎸夊洖杞﹂敭缁х画...")
 
 
 if __name__ == "__main__":
